@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Harborview Clinic — Patient Visit Scheduler</title>
+    <meta
+      name="description"
+      content="Warm, offline-ready clinic appointment scheduler with dedicated Home, Book Visit, Appointments, Doctors, and Timetable screens."
+    />
+    <meta property="og:title" content="Harborview Clinic — Patient Visit Scheduler" />
+    <meta
+      property="og:description"
+      content="Book doctor visits across 30-minute clinic slots with real-time availability, receipts, rescheduling, and full-clinic timetable."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#home" class="brand-link">
+          <svg
+            class="brand-mark"
+            width="32"
+            height="32"
+            viewBox="0 0 32 32"
+            fill="none"
+            aria-hidden="true"
+          >
+            <rect x="1" y="1" width="30" height="30" rx="9" fill="#C2533D" />
+            <path
+              d="M6.5 16H10.5L13.2 10.5L16.5 21.5L19.2 14L21.2 16H25.5"
+              stroke="#FFFDF9"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span class="brand-name">Harborview Clinic</span>
+        </a>
+
+        <button
+          type="button"
+          id="mobile-menu-btn"
+          class="mobile-menu-btn"
+          aria-expanded="false"
+          aria-controls="primary-nav"
+          aria-label="Toggle navigation menu"
+        >
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M3 5H17M3 10H17M3 15H17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <span>Menu</span>
+        </button>
+
+        <nav id="primary-nav" class="header-nav" aria-label="Main screens">
+          <a href="#home" class="nav-link is-active" data-screen="home" aria-current="page">Home</a>
+          <a href="#book" class="nav-link" data-screen="book">Book a visit</a>
+          <a href="#appointments" class="nav-link" data-screen="appointments">Appointments</a>
+          <a href="#doctors" class="nav-link" data-screen="doctors">Doctors</a>
+          <a href="#timetable" class="nav-link" data-screen="timetable">Timetable</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container page-main">
+      <!-- SCREEN 1: HOME -->
+      <section id="screen-home" class="app-screen" aria-labelledby="home-title">
+        <div class="home-hero">
+          <div class="home-hero-copy">
+            <p class="eyebrow-text">Family &amp; Specialist Care · Mon–Sat, 9:00 AM – 5:00 PM</p>
+            <h1 id="home-title" class="hero-title">
+              Thoughtful clinic scheduling built around unhurried care.
+            </h1>
+            <p class="hero-subtitle">
+              Choose a doctor, pick an open 30-minute visit between 9:00 AM and 4:30 PM, or check
+              your upcoming appointments at a glance. Lunch break is reserved daily from 1:00 PM to 2:00 PM.
+            </p>
+            <div class="hero-actions">
+              <a href="#book" id="home-book-btn" class="btn btn-primary">Book a visit</a>
+              <a href="#appointments" id="home-appointments-btn" class="btn btn-secondary">My appointments</a>
+            </div>
+          </div>
+
+          <div class="home-stats" aria-label="Today's clinic numbers">
+            <article class="stat-tile">
+              <span class="stat-label">Appointments Today</span>
+              <strong id="home-summary-today" class="stat-number">0</strong>
+              <span class="stat-note">Visits scheduled for today</span>
+            </article>
+            <article class="stat-tile">
+              <span class="stat-label">Upcoming Appointments</span>
+              <strong id="home-summary-upcoming" class="stat-number">0</strong>
+              <span class="stat-note">From now onward</span>
+            </article>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-heading-row">
+            <div>
+              <h2 class="section-title">Choose a Department</h2>
+              <p class="section-subtitle">
+                Pick a specialty below to open booking with that specialist and their next available time.
+              </p>
+            </div>
+            <a href="#timetable" class="text-link">View full clinic timetable</a>
+          </div>
+
+          <div id="home-next-slots-grid" class="next-slots-grid"></div>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: BOOK A VISIT -->
+      <section id="screen-book" class="app-screen is-hidden" aria-labelledby="book-screen-title">
+        <div class="screen-header">
+          <div>
+            <h1 id="book-screen-title" class="screen-title">Book a Visit</h1>
+            <p class="screen-subtitle">
+              Pick a doctor, date, and free 30-minute slot. Lunch break (1:00 PM &amp; 1:30 PM) and Sundays are closed.
+            </p>
+          </div>
+        </div>
+
+        <div id="reschedule-banner" class="reschedule-banner is-hidden" role="status">
+          <div class="reschedule-banner-copy">
+            <strong>Rescheduling appointment</strong>
+            <span id="reschedule-banner-text"></span>
+          </div>
+          <button type="button" id="cancel-reschedule-btn" class="btn btn-outline btn-sm">
+            Cancel Reschedule
+          </button>
+        </div>
+
+        <div class="book-layout">
+          <div class="surface-block schedule-column">
+            <h2 class="block-title">1. Choose Doctor &amp; Time Slot</h2>
+            <p class="block-hint">Doctor and date stay synchronized with the form.</p>
+
+            <div id="doctor-grid" class="doctor-picker-grid" role="radiogroup" aria-label="Select a doctor"></div>
+
+            <div class="schedule-toolbar">
+              <div class="schedule-context">
+                <span class="context-kicker">Viewing Schedule</span>
+                <strong id="schedule-doctor-label" class="context-doctor">Dr. Ananya Mehta · General Physician</strong>
+              </div>
+
+              <div class="date-controls">
+                <label for="schedule-date-input" class="sr-only">Schedule Date</label>
+                <input type="date" id="schedule-date-input" class="input-control date-input" />
+                <div class="quick-date-group">
+                  <button type="button" id="btn-today" class="btn btn-outline btn-sm">Today</button>
+                  <button type="button" id="btn-tomorrow" class="btn btn-outline btn-sm">Tomorrow</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="schedule-notice" class="notice-banner is-hidden" role="status" aria-live="polite"></div>
+
+            <div class="slot-legend" aria-label="Slot status key">
+              <span class="legend-item">
+                <span class="legend-swatch swatch-free" aria-hidden="true"></span>
+                Free (Clickable)
+              </span>
+              <span class="legend-item">
+                <span class="legend-swatch swatch-selected" aria-hidden="true"></span>
+                Selected
+              </span>
+              <span class="legend-item">
+                <span class="legend-swatch swatch-booked" aria-hidden="true"></span>
+                Booked
+              </span>
+              <span class="legend-item">
+                <span class="legend-swatch swatch-unavailable" aria-hidden="true"></span>
+                Lunch break / Passed
+              </span>
+            </div>
+
+            <div id="slot-grid" class="slot-grid" aria-label="Available 30-minute slots"></div>
+          </div>
+
+          <div class="form-column">
+            <div class="surface-block">
+              <h2 id="booking-form-title" class="block-title">2. Patient Details</h2>
+              <p class="block-hint">Enter patient contact details to confirm the visit.</p>
+
+              <form id="booking-form" class="booking-form" novalidate>
+                <div class="form-field">
+                  <label for="patient-name" class="field-label">
+                    Patient Full Name <span class="required-mark" aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="patient-name"
+                    name="patientName"
+                    class="input-control"
+                    placeholder="e.g. Aarav Sharma"
+                    autocomplete="name"
+                    required
+                  />
+                </div>
+
+                <div class="form-field">
+                  <label for="patient-phone" class="field-label">
+                    Phone Number <span class="required-mark" aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    type="tel"
+                    id="patient-phone"
+                    name="patientPhone"
+                    class="input-control"
+                    placeholder="e.g. +91 98765 43210 or 9876543210"
+                    autocomplete="tel"
+                    required
+                  />
+                  <span class="field-help">10 digits required (+91 prefix is ignored automatically).</span>
+                </div>
+
+                <div class="form-field">
+                  <label for="doctor-select" class="field-label">
+                    Doctor <span class="required-mark" aria-hidden="true">*</span>
+                  </label>
+                  <select id="doctor-select" name="doctorId" class="input-control" required></select>
+                </div>
+
+                <div class="form-row-two">
+                  <div class="form-field">
+                    <label for="appointment-date" class="field-label">
+                      Date <span class="required-mark" aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      type="date"
+                      id="appointment-date"
+                      name="appointmentDate"
+                      class="input-control"
+                      required
+                    />
+                  </div>
+
+                  <div class="form-field">
+                    <label for="slot-select" class="field-label">
+                      Time Slot <span class="required-mark" aria-hidden="true">*</span>
+                    </label>
+                    <select id="slot-select" name="slot" class="input-control" required></select>
+                  </div>
+                </div>
+
+                <div id="booking-fee-summary" class="fee-summary-row" aria-live="polite">
+                  <span class="fee-summary-label">Consultation Fee: <strong id="booking-fee-amount">₹500</strong></span>
+                  <span class="fee-summary-note">Pay At the Clinic</span>
+                </div>
+
+                <div id="form-feedback" class="form-feedback is-hidden" role="alert" aria-live="assertive"></div>
+
+                <div class="form-actions">
+                  <button type="submit" id="submit-booking-btn" class="btn btn-primary btn-block">
+                    Confirm Appointment
+                  </button>
+                  <button type="button" id="clear-form-btn" class="btn btn-outline">
+                    Reset
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <aside
+              id="booking-confirmation-card"
+              class="confirmation-card is-hidden"
+              aria-live="polite"
+              aria-label="Appointment confirmation receipt"
+            >
+              <div class="confirmation-header">
+                <span class="confirmation-kicker">Booking Confirmed</span>
+                <strong id="confirm-booking-id" class="confirmation-id">HC-0000</strong>
+              </div>
+              <dl class="confirmation-details">
+                <div class="confirmation-row">
+                  <dt>Patient</dt>
+                  <dd id="confirm-patient"></dd>
+                </div>
+                <div class="confirmation-row">
+                  <dt>Doctor</dt>
+                  <dd id="confirm-doctor"></dd>
+                </div>
+                <div class="confirmation-row">
+                  <dt>Date &amp; Time</dt>
+                  <dd id="confirm-datetime"></dd>
+                </div>
+                <div class="confirmation-row">
+                  <dt>Consultation Fee</dt>
+                  <dd id="confirm-fee"></dd>
+                </div>
+                <div class="confirmation-row">
+                  <dt>Payment</dt>
+                  <dd>Pay At the Clinic</dd>
+                </div>
+              </dl>
+              <div class="confirmation-actions">
+                <button type="button" id="copy-receipt-btn" class="btn btn-secondary btn-sm">
+                  Copy Receipt
+                </button>
+                <button type="button" id="download-receipt-btn" class="btn btn-outline btn-sm">
+                  Download Receipt
+                </button>
+              </div>
+              <div class="confirmation-links">
+                <a href="#appointments" id="confirm-view-appointments-btn" class="text-link">
+                  Go to My Appointments
+                </a>
+                <button type="button" id="confirm-new-booking-btn" class="text-link-btn">
+                  Book another slot
+                </button>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: APPOINTMENTS -->
+      <section id="screen-appointments" class="app-screen is-hidden" aria-labelledby="appointments-screen-title">
+        <div class="screen-header">
+          <div>
+            <h1 id="appointments-screen-title" class="screen-title">Appointments</h1>
+            <p id="appointments-count-label" class="screen-subtitle">0 appointments shown</p>
+          </div>
+          <a href="#book" class="btn btn-primary btn-sm">New Appointment</a>
+        </div>
+
+        <div class="surface-block">
+          <div class="appointments-toolbar">
+            <div class="search-field-wrap">
+              <label for="appointment-search" class="sr-only">Search by patient name or phone</label>
+              <input
+                type="search"
+                id="appointment-search"
+                class="input-control search-input"
+                placeholder="Search by patient name or phone..."
+              />
+            </div>
+
+            <div class="appointments-filters">
+              <div id="filter-tabs" class="filter-tabs" role="tablist" aria-label="Filter appointments by timeframe">
+                <button type="button" class="filter-tab is-active" data-filter="upcoming" role="tab" aria-selected="true">
+                  Upcoming
+                </button>
+                <button type="button" class="filter-tab" data-filter="today" role="tab" aria-selected="false">
+                  Today
+                </button>
+                <button type="button" class="filter-tab" data-filter="all" role="tab" aria-selected="false">
+                  All
+                </button>
+              </div>
+
+              <label for="filter-doctor-select" class="sr-only">Filter by Doctor</label>
+              <select id="filter-doctor-select" class="input-control filter-doctor-select"></select>
+            </div>
+          </div>
+
+          <div id="appointments-list" class="appointments-list"></div>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: DOCTORS -->
+      <section id="screen-doctors" class="app-screen is-hidden" aria-labelledby="doctors-screen-title">
+        <div class="screen-header">
+          <div>
+            <h1 id="doctors-screen-title" class="screen-title">Our Clinic Doctors</h1>
+            <p class="screen-subtitle">
+              Meet our specialists. Select any doctor to view open times and schedule an appointment.
+            </p>
+          </div>
+        </div>
+
+        <div id="doctors-profile-grid" class="doctors-profile-grid"></div>
+      </section>
+
+      <!-- SCREEN 5: TIMETABLE -->
+      <section id="screen-timetable" class="app-screen is-hidden" aria-labelledby="timetable-screen-title">
+        <div class="screen-header">
+          <div>
+            <h1 id="timetable-screen-title" class="screen-title">Clinic Daily Timetable</h1>
+            <p id="timetable-date-label" class="screen-subtitle">
+              Full clinic schedule across all doctors and 30-minute time slots.
+            </p>
+          </div>
+
+          <div class="date-controls">
+            <label for="timetable-date-input" class="sr-only">Timetable Date</label>
+            <input type="date" id="timetable-date-input" class="input-control date-input" />
+            <div class="quick-date-group">
+              <button type="button" id="timetable-btn-today" class="btn btn-outline btn-sm">Today</button>
+              <button type="button" id="timetable-btn-tomorrow" class="btn btn-outline btn-sm">Tomorrow</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="timetable-notice" class="notice-banner is-hidden" role="status" aria-live="polite"></div>
+
+        <div class="surface-block timetable-surface">
+          <div class="slot-legend" aria-label="Timetable cell key">
+            <span class="legend-item">
+              <span class="legend-swatch swatch-free" aria-hidden="true"></span>
+              Free (Click to book)
+            </span>
+            <span class="legend-item">
+              <span class="legend-swatch swatch-booked" aria-hidden="true"></span>
+              Booked
+            </span>
+            <span class="legend-item">
+              <span class="legend-swatch swatch-unavailable" aria-hidden="true"></span>
+              Lunch break / Passed
+            </span>
+          </div>
+
+          <div class="timetable-scroll">
+            <table class="timetable-table">
+              <thead id="timetable-head"></thead>
+              <tbody id="timetable-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>Harborview Clinic · Mon–Sat, 9:00 AM – 5:00 PM</span>
+        <span>All appointments stored locally in this browser</span>
+      </div>
+    </footer>
+  </body>
+</html>
+```

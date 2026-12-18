@@ -1,0 +1,6 @@
+{
+  "name": "Harborview Clinic Appointment Scheduler",
+  "description": "A calm, offline-ready clinic doctor appointment scheduler with 30-minute time slots, lunch break blocking, patient conflict validation, and local storage persistence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
