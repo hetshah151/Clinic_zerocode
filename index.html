@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Harborview Clinic — Patient Visit Scheduler</title>
+    <title>Auralis Health — Patient Visit Scheduler</title>
     <meta
       name="description"
       content="Warm, offline-ready clinic appointment scheduler with dedicated Home, Book Visit, Appointments, Doctors, and Timetable screens."
     />
-    <meta property="og:title" content="Harborview Clinic — Patient Visit Scheduler" />
+    <meta property="og:title" content="Auralis Health — Patient Visit Scheduler" />
     <meta
       property="og:description"
       content="Book doctor visits across 30-minute clinic slots with real-time availability, receipts, rescheduling, and full-clinic timetable."
@@ -38,22 +38,41 @@
               stroke-linejoin="round"
             />
           </svg>
-          <span class="brand-name">Harborview Clinic</span>
+          <span class="brand-name">Auralis Health</span>
         </a>
 
-        <button
-          type="button"
-          id="mobile-menu-btn"
-          class="mobile-menu-btn"
-          aria-expanded="false"
-          aria-controls="primary-nav"
-          aria-label="Toggle navigation menu"
-        >
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <path d="M3 5H17M3 10H17M3 15H17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-          </svg>
-          <span>Menu</span>
-        </button>
+        <div class="header-controls">
+          <button
+            type="button"
+            id="theme-toggle-btn"
+            class="theme-toggle-btn"
+            aria-pressed="false"
+            aria-label="Switch to dark mode"
+          >
+            <svg id="theme-icon-sun" class="theme-icon is-hidden" width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="10" cy="10" r="3.8" stroke="currentColor" stroke-width="1.8" />
+              <path d="M10 2V4M10 16V18M2 10H4M16 10H18M4.34 4.34L5.76 5.76M14.24 14.24L15.66 15.66M15.66 4.34L14.24 5.76M5.76 14.24L4.34 15.66" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            <svg id="theme-icon-moon" class="theme-icon" width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M16.5 12.2A6.8 6.8 0 0 1 7.8 3.5a6.8 6.8 0 1 0 8.7 8.7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+            </svg>
+            <span id="theme-toggle-label">Dark</span>
+          </button>
+
+          <button
+            type="button"
+            id="mobile-menu-btn"
+            class="mobile-menu-btn"
+            aria-expanded="false"
+            aria-controls="primary-nav"
+            aria-label="Toggle navigation menu"
+          >
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M3 5H17M3 10H17M3 15H17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            <span>Menu</span>
+          </button>
+        </div>
 
         <nav id="primary-nav" class="header-nav" aria-label="Main screens">
           <a href="#home" class="nav-link is-active" data-screen="home" aria-current="page">Home</a>
@@ -247,6 +266,20 @@
                   </div>
                 </div>
 
+                <div class="form-field">
+                  <label for="visit-reason" class="field-label">
+                    Reason for Visit <span class="optional-label">(Optional)</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="visit-reason"
+                    name="visitReason"
+                    class="input-control"
+                    maxlength="140"
+                    placeholder="e.g. Routine checkup, skin rash, follow-up"
+                  />
+                </div>
+
                 <div id="booking-fee-summary" class="fee-summary-row" aria-live="polite">
                   <span class="fee-summary-label">Consultation Fee: <strong id="booking-fee-amount">₹500</strong></span>
                   <span class="fee-summary-note">Pay At the Clinic</span>
@@ -273,7 +306,7 @@
             >
               <div class="confirmation-header">
                 <span class="confirmation-kicker">Booking Confirmed</span>
-                <strong id="confirm-booking-id" class="confirmation-id">HC-0000</strong>
+                <strong id="confirm-booking-id" class="confirmation-id">AH-0000</strong>
               </div>
               <dl class="confirmation-details">
                 <div class="confirmation-row">
@@ -287,6 +320,10 @@
                 <div class="confirmation-row">
                   <dt>Date &amp; Time</dt>
                   <dd id="confirm-datetime"></dd>
+                </div>
+                <div class="confirmation-row">
+                  <dt>Reason</dt>
+                  <dd id="confirm-reason"></dd>
                 </div>
                 <div class="confirmation-row">
                   <dt>Consultation Fee</dt>
@@ -367,9 +404,14 @@
         <div class="screen-header">
           <div>
             <h1 id="doctors-screen-title" class="screen-title">Our Clinic Doctors</h1>
-            <p class="screen-subtitle">
-              Meet our specialists. Select any doctor to view open times and schedule an appointment.
+            <p id="doctors-count-label" class="screen-subtitle">
+              Showing all 7 specialists. Select any doctor to view open times and schedule an appointment.
             </p>
+          </div>
+
+          <div class="doctors-filter-controls">
+            <label for="doctors-specialty-filter" class="sr-only">Filter doctors by specialty</label>
+            <select id="doctors-specialty-filter" class="input-control filter-specialty-select"></select>
           </div>
         </div>
 
@@ -426,7 +468,7 @@
 
     <footer class="site-footer">
       <div class="container footer-inner">
-        <span>Harborview Clinic · Mon–Sat, 9:00 AM – 5:00 PM</span>
+        <span>Auralis Health · Mon–Sat, 9:00 AM – 5:00 PM</span>
         <span>All appointments stored locally in this browser</span>
       </div>
     </footer>

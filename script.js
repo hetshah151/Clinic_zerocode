@@ -1,8 +1,10 @@
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "harborview_clinic_appointments_v2";
+  const STORAGE_KEY = "harborview_clinic_appointments_v3";
+  const PREVIOUS_STORAGE_KEY = "harborview_clinic_appointments_v2";
   const LEGACY_STORAGE_KEY = "harborview_clinic_appointments_v1";
+  const THEME_STORAGE_KEY = "harborview_clinic_theme";
   const VALID_SCREENS = ["home", "book", "appointments", "doctors", "timetable"];
 
   const DOCTORS = [
@@ -45,6 +47,36 @@
       initials: "DF",
       credentials: "MBBS, MS Orthopedics · Room 204",
       bio: "Evaluation and non-surgical recovery plans for joint stiffness, sprains, sports injuries, back pain, and posture ergonomics."
+    },
+    {
+      id: "dr-rao",
+      name: "Dr. Kavita Rao",
+      specialty: "Cardiologist",
+      department: "Cardiology",
+      fee: 1000,
+      initials: "KR",
+      credentials: "MBBS, DM Cardiology · Room 301",
+      bio: "Preventive heart health assessments, ECG review, hypertension and cholesterol management, and chest discomfort evaluation."
+    },
+    {
+      id: "dr-sethi",
+      name: "Dr. Siddharth Sethi",
+      specialty: "ENT Specialist",
+      department: "ENT & Hearing",
+      fee: 700,
+      initials: "SS",
+      credentials: "MBBS, MS ENT · Room 206",
+      bio: "Diagnosis and care for sinus congestion, ear infections, throat discomfort, seasonal nasal allergies, and hearing checks."
+    },
+    {
+      id: "dr-banerjee",
+      name: "Dr. Mira Banerjee",
+      specialty: "Ophthalmologist",
+      department: "Eye Care",
+      fee: 750,
+      initials: "MB",
+      credentials: "MBBS, MS Ophthalmology · Room 108",
+      bio: "Comprehensive eye exams, digital eye strain and dry eye relief, vision prescription checks, and retinal health screening."
     }
   ];
 
@@ -170,10 +202,10 @@
       for (let i = 0; i < 4; i += 1) {
         suffix += alphabet[Math.floor(Math.random() * alphabet.length)];
       }
-      const code = `HC-${suffix}`;
+      const code = `AH-${suffix}`;
       if (!used.has(code)) return code;
     }
-    return `HC-${String(Date.now()).slice(-4)}`;
+    return `AH-${String(Date.now()).slice(-4)}`;
   }
 
   function formatFee(amount) {
@@ -204,63 +236,134 @@
     const d0 = clinicDays[0] || getTodayDateString();
     const d1 = clinicDays[1] || d0;
     const d2 = clinicDays[2] || d1;
+    const d3 = clinicDays[3] || d2;
 
     const samples = [
       {
-        bookingCode: "HC-4M8P",
+        bookingCode: "AH-4M8P",
         patientName: "Meera Joshi",
         phone: "9820411234",
         doctorId: "dr-mehta",
+        reason: "Annual health checkup",
         date: d0,
         slot: "10:00"
       },
       {
-        bookingCode: "HC-7K2R",
+        bookingCode: "AH-7K2R",
         patientName: "Kabir Verma",
         phone: "9811544321",
         doctorId: "dr-kapoor",
+        reason: "Routine vaccination follow-up",
         date: d0,
         slot: "11:30"
       },
       {
-        bookingCode: "HC-9T5W",
+        bookingCode: "AH-9T5W",
         patientName: "Sneha Iyer",
         phone: "9845077890",
         doctorId: "dr-nair",
+        reason: "Seasonal skin allergy",
         date: d0,
         slot: "15:30"
       },
       {
-        bookingCode: "HC-3N6Q",
+        bookingCode: "AH-5L9C",
+        patientName: "Devansh Patel",
+        phone: "9825011987",
+        doctorId: "dr-rao",
+        reason: "Blood pressure review",
+        date: d0,
+        slot: "12:00"
+      },
+      {
+        bookingCode: "AH-1F7J",
+        patientName: "Tanvi Deshpande",
+        phone: "9764088321",
+        doctorId: "dr-sethi",
+        reason: "",
+        date: d0,
+        slot: "16:30"
+      },
+      {
+        bookingCode: "AH-3N6Q",
         patientName: "Vikram Kulkarni",
         phone: "9765233410",
         doctorId: "dr-fernandes",
+        reason: "Knee stiffness after running",
         date: d1,
         slot: "09:30"
       },
       {
-        bookingCode: "HC-6B9X",
+        bookingCode: "AH-6B9X",
         patientName: "Neha Deshmukh",
         phone: "9890122345",
         doctorId: "dr-nair",
+        reason: "",
         date: d1,
         slot: "11:00"
       },
       {
-        bookingCode: "HC-2P4H",
+        bookingCode: "AH-2P4H",
         patientName: "Arjun Malhotra",
         phone: "9833166789",
         doctorId: "dr-mehta",
+        reason: "Mild fever and fatigue",
         date: d1,
         slot: "14:30"
       },
       {
-        bookingCode: "HC-8D3V",
+        bookingCode: "AH-8Z4N",
+        patientName: "Anjali Menon",
+        phone: "9847055612",
+        doctorId: "dr-banerjee",
+        reason: "Vision checkup and dry eyes",
+        date: d1,
+        slot: "10:30"
+      },
+      {
+        bookingCode: "AH-4Q2M",
+        patientName: "Suresh Subramanian",
+        phone: "9884033199",
+        doctorId: "dr-rao",
+        reason: "ECG consultation",
+        date: d1,
+        slot: "15:00"
+      },
+      {
+        bookingCode: "AH-8D3V",
         patientName: "Riya Chatterjee",
         phone: "9871099456",
         doctorId: "dr-kapoor",
+        reason: "",
         date: d2,
         slot: "16:00"
+      },
+      {
+        bookingCode: "AH-6Y1T",
+        patientName: "Harshvardhan Singh",
+        phone: "9810277451",
+        doctorId: "dr-sethi",
+        reason: "Sinus congestion",
+        date: d2,
+        slot: "09:00"
+      },
+      {
+        bookingCode: "AH-9C8G",
+        patientName: "Pooja Krishnan",
+        phone: "9840911675",
+        doctorId: "dr-banerjee",
+        reason: "Prescription lens renewal",
+        date: d2,
+        slot: "12:30"
+      },
+      {
+        bookingCode: "AH-2W5K",
+        patientName: "Nikhil Sengupta",
+        phone: "9830144820",
+        doctorId: "dr-fernandes",
+        reason: "Lower back posture check",
+        date: d3,
+        slot: "14:00"
       }
     ];
 
@@ -271,6 +374,7 @@
       phone: entry.phone,
       doctorId: entry.doctorId,
       fee: getDoctorFee(entry.doctorId),
+      reason: entry.reason || "",
       date: entry.date,
       slot: entry.slot,
       createdAt: new Date().toISOString()
@@ -298,6 +402,9 @@
       if (typeof item.fee !== "number" || item.fee <= 0) {
         item.fee = getDoctorFee(item.doctorId);
       }
+      if (typeof item.reason !== "string") {
+        item.reason = "";
+      }
     });
     return valid;
   }
@@ -309,18 +416,31 @@
         return sanitizeAppointmentList(JSON.parse(raw));
       }
 
-      const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
-      if (legacyRaw) {
-        const legacyValid = sanitizeAppointmentList(JSON.parse(legacyRaw));
-        if (legacyValid.length > 0) {
-          saveAppointments(legacyValid);
-          return legacyValid;
-        }
-      }
-
       const seeded = buildInitialSeedAppointments();
-      saveAppointments(seeded);
-      return seeded;
+      const userCustom = [];
+
+      [PREVIOUS_STORAGE_KEY, LEGACY_STORAGE_KEY].forEach((oldKey) => {
+        const oldRaw = localStorage.getItem(oldKey);
+        if (!oldRaw) return;
+        const parsedOld = sanitizeAppointmentList(JSON.parse(oldRaw));
+        parsedOld.forEach((item) => {
+          if (!item.id.includes("_seed_")) {
+            const slotBusy = seeded.some(
+              (s) => s.doctorId === item.doctorId && s.date === item.date && s.slot === item.slot
+            );
+            const patientBusy = seeded.some(
+              (s) => s.phone === item.phone && s.date === item.date && s.slot === item.slot
+            );
+            if (!slotBusy && !patientBusy) {
+              userCustom.push(item);
+            }
+          }
+        });
+      });
+
+      const merged = seeded.concat(userCustom);
+      saveAppointments(merged);
+      return merged;
     } catch (_err) {
       return buildInitialSeedAppointments();
     }
@@ -335,6 +455,10 @@
   }
 
   // DOM References — every ID and static class exists in index.html
+  const themeToggleBtnEl = document.getElementById("theme-toggle-btn");
+  const themeIconSunEl = document.getElementById("theme-icon-sun");
+  const themeIconMoonEl = document.getElementById("theme-icon-moon");
+  const themeToggleLabelEl = document.getElementById("theme-toggle-label");
   const mobileMenuBtnEl = document.getElementById("mobile-menu-btn");
   const primaryNavEl = document.getElementById("primary-nav");
 
@@ -371,6 +495,7 @@
   const doctorSelectEl = document.getElementById("doctor-select");
   const appointmentDateInputEl = document.getElementById("appointment-date");
   const slotSelectEl = document.getElementById("slot-select");
+  const visitReasonInputEl = document.getElementById("visit-reason");
   const bookingFeeAmountEl = document.getElementById("booking-fee-amount");
   const formFeedbackEl = document.getElementById("form-feedback");
   const submitBookingBtnEl = document.getElementById("submit-booking-btn");
@@ -381,6 +506,7 @@
   const confirmPatientEl = document.getElementById("confirm-patient");
   const confirmDoctorEl = document.getElementById("confirm-doctor");
   const confirmDatetimeEl = document.getElementById("confirm-datetime");
+  const confirmReasonEl = document.getElementById("confirm-reason");
   const confirmFeeEl = document.getElementById("confirm-fee");
   const copyReceiptBtnEl = document.getElementById("copy-receipt-btn");
   const downloadReceiptBtnEl = document.getElementById("download-receipt-btn");
@@ -394,6 +520,8 @@
   const appointmentsListEl = document.getElementById("appointments-list");
 
   // Doctors screen elements
+  const doctorsCountLabelEl = document.getElementById("doctors-count-label");
+  const doctorsSpecialtyFilterEl = document.getElementById("doctors-specialty-filter");
   const doctorsProfileGridEl = document.getElementById("doctors-profile-grid");
 
   // Timetable screen elements
@@ -415,6 +543,7 @@
     appointmentFilter: "upcoming",
     appointmentDoctorFilter: "all",
     appointmentSearchQuery: "",
+    doctorsSpecialtyFilter: "all",
     pendingCancelId: null,
     reschedulingId: null,
     lastBookedAppointment: null
@@ -581,6 +710,7 @@
     confirmPatientEl.textContent = `${appointment.patientName} (${formatPhoneDisplay(appointment.phone)})`;
     confirmDoctorEl.textContent = doctor ? `${doctor.name} · ${doctor.specialty}` : appointment.doctorId;
     confirmDatetimeEl.textContent = `${formatReadableDate(appointment.date)} · ${slotInfo ? slotInfo.label : appointment.slot}`;
+    confirmReasonEl.textContent = appointment.reason ? appointment.reason : "Not specified";
     confirmFeeEl.textContent = formatFee(feeAmount);
 
     copyReceiptBtnEl.textContent = "Copy Receipt";
@@ -597,7 +727,7 @@
     const slotInfo = SLOT_MAP.get(appointment.slot);
     const feeAmount = typeof appointment.fee === "number" ? appointment.fee : getDoctorFee(appointment.doctorId);
     return [
-      "HARBORVIEW CLINIC — APPOINTMENT RECEIPT",
+      "AURALIS HEALTH — APPOINTMENT RECEIPT",
       "----------------------------------------",
       `Booking ID : ${appointment.bookingCode}`,
       `Patient    : ${appointment.patientName}`,
@@ -605,6 +735,7 @@
       `Doctor     : ${doctor ? `${doctor.name} (${doctor.specialty})` : appointment.doctorId}`,
       `Date       : ${formatReadableDate(appointment.date)} (${appointment.date})`,
       `Time Slot  : ${slotInfo ? slotInfo.label : appointment.slot} (30 mins)`,
+      `Reason     : ${appointment.reason ? appointment.reason : "Not specified"}`,
       `Fee        : ${formatFee(feeAmount)}`,
       "Payment    : Pay At the Clinic",
       "Clinic Hrs : Mon–Sat, 9:00 AM – 5:00 PM",
@@ -661,7 +792,7 @@
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `harborview-receipt-${appt.bookingCode}.txt`;
+    link.download = `auralis-health-receipt-${appt.bookingCode}.txt`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -706,6 +837,7 @@
 
     patientNameInputEl.value = target.patientName;
     patientPhoneInputEl.value = target.phone;
+    visitReasonInputEl.value = target.reason || "";
 
     hideFormFeedback();
     hideConfirmationCard();
@@ -717,21 +849,28 @@
     state.reschedulingId = null;
     patientNameInputEl.value = "";
     patientPhoneInputEl.value = "";
+    visitReasonInputEl.value = "";
     state.selectedSlot = "";
     hideFormFeedback();
     updateRescheduleBanner();
     renderBookScreen();
   }
 
-  // Populate static doctor dropdowns
+  // Populate static doctor & specialty dropdowns
   function populateDoctorDropdowns() {
     doctorSelectEl.innerHTML = "";
     filterDoctorSelectEl.innerHTML = "";
+    doctorsSpecialtyFilterEl.innerHTML = "";
 
     const allOption = document.createElement("option");
     allOption.value = "all";
     allOption.textContent = "All Doctors";
     filterDoctorSelectEl.appendChild(allOption);
+
+    const allSpecOption = document.createElement("option");
+    allSpecOption.value = "all";
+    allSpecOption.textContent = "All Specialties";
+    doctorsSpecialtyFilterEl.appendChild(allSpecOption);
 
     DOCTORS.forEach((doc) => {
       const bookingOption = document.createElement("option");
@@ -743,10 +882,16 @@
       filterOption.value = doc.id;
       filterOption.textContent = doc.name;
       filterDoctorSelectEl.appendChild(filterOption);
+
+      const specOption = document.createElement("option");
+      specOption.value = doc.specialty;
+      specOption.textContent = doc.specialty;
+      doctorsSpecialtyFilterEl.appendChild(specOption);
     });
 
     doctorSelectEl.value = state.selectedDoctorId;
     filterDoctorSelectEl.value = state.appointmentDoctorFilter;
+    doctorsSpecialtyFilterEl.value = state.doctorsSpecialtyFilter;
   }
 
   // SCREEN 1: Render Home
@@ -1040,7 +1185,8 @@
             appt.phone.includes(query) ||
             (normalizedQueryDigits && appt.phone.includes(normalizedQueryDigits));
           const codeMatch = appt.bookingCode.toLowerCase().includes(query);
-          if (!nameMatch && !phoneMatch && !codeMatch) return false;
+          const reasonMatch = (appt.reason || "").toLowerCase().includes(query);
+          if (!nameMatch && !phoneMatch && !codeMatch && !reasonMatch) return false;
         }
         return true;
       })
@@ -1119,6 +1265,12 @@
 
       main.appendChild(titleRow);
       main.appendChild(metaEl);
+      if (appt.reason) {
+        const reasonEl = document.createElement("div");
+        reasonEl.className = "appointment-reason";
+        reasonEl.textContent = `Reason: ${appt.reason}`;
+        main.appendChild(reasonEl);
+      }
       main.appendChild(feeEl);
 
       const actions = document.createElement("div");
@@ -1175,9 +1327,20 @@
   // SCREEN 4: Render Doctors
   function renderDoctorsScreen() {
     const now = new Date();
+    const selectedSpec = state.doctorsSpecialtyFilter;
+    const filteredDoctors =
+      selectedSpec === "all"
+        ? DOCTORS
+        : DOCTORS.filter((doc) => doc.specialty === selectedSpec);
+
+    doctorsCountLabelEl.textContent =
+      selectedSpec === "all"
+        ? `Showing all ${filteredDoctors.length} specialists. Select any doctor to view open times and schedule an appointment.`
+        : `Showing ${filteredDoctors.length} ${selectedSpec} specialist${filteredDoctors.length === 1 ? "" : "s"}.`;
+
     doctorsProfileGridEl.innerHTML = "";
 
-    DOCTORS.forEach((doc) => {
+    filteredDoctors.forEach((doc) => {
       const nextSlot = findNextFreeSlotForDoctor(doc.id, now);
       const card = document.createElement("article");
       card.className = "doctor-profile-card";
@@ -1526,6 +1689,7 @@
         phone: normalizedPhone,
         doctorId: doctor.id,
         fee: doctor.fee,
+        reason: String(payload.reason || "").trim(),
         date: dateStr,
         slot: slotTime
       }
@@ -1583,6 +1747,7 @@
   clearFormBtnEl.addEventListener("click", function () {
     patientNameInputEl.value = "";
     patientPhoneInputEl.value = "";
+    visitReasonInputEl.value = "";
     state.selectedSlot = "";
     hideFormFeedback();
     syncScheduleAndSlotDropdown();
@@ -1597,7 +1762,8 @@
       rawPhone: patientPhoneInputEl.value,
       doctorId: doctorSelectEl.value,
       date: appointmentDateInputEl.value,
-      slot: slotSelectEl.value
+      slot: slotSelectEl.value,
+      reason: visitReasonInputEl.value
     });
 
     if (!validation.ok) {
@@ -1620,6 +1786,7 @@
           phone: clean.phone,
           doctorId: clean.doctorId,
           fee: clean.fee,
+          reason: clean.reason,
           date: clean.date,
           slot: clean.slot,
           createdAt: existing.createdAt,
@@ -1638,6 +1805,7 @@
         phone: clean.phone,
         doctorId: clean.doctorId,
         fee: clean.fee,
+        reason: clean.reason,
         date: clean.date,
         slot: clean.slot,
         createdAt: new Date().toISOString()
@@ -1652,6 +1820,7 @@
 
     patientNameInputEl.value = "";
     patientPhoneInputEl.value = "";
+    visitReasonInputEl.value = "";
     state.selectedSlot = "";
     state.pendingCancelId = null;
 
@@ -1699,6 +1868,11 @@
     renderAppointmentsScreen();
   });
 
+  doctorsSpecialtyFilterEl.addEventListener("change", function (event) {
+    state.doctorsSpecialtyFilter = event.target.value;
+    renderDoctorsScreen();
+  });
+
   timetableDateInputEl.addEventListener("change", function (event) {
     state.timetableDate = event.target.value;
     renderTimetableScreen();
@@ -1714,7 +1888,39 @@
     renderTimetableScreen();
   });
 
+  function loadSavedTheme() {
+    try {
+      return localStorage.getItem(THEME_STORAGE_KEY) === "dark" ? "dark" : "light";
+    } catch (_err) {
+      return "light";
+    }
+  }
+
+  function applyTheme(theme) {
+    const isDark = theme === "dark";
+    document.documentElement.classList.toggle("dark", isDark);
+    themeIconSunEl.classList.toggle("is-hidden", !isDark);
+    themeIconMoonEl.classList.toggle("is-hidden", isDark);
+    themeToggleLabelEl.textContent = isDark ? "Light" : "Dark";
+    themeToggleBtnEl.setAttribute("aria-pressed", String(isDark));
+    themeToggleBtnEl.setAttribute(
+      "aria-label",
+      isDark ? "Switch to light mode" : "Switch to dark mode"
+    );
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, isDark ? "dark" : "light");
+    } catch (_err) {
+      // Ignore storage errors
+    }
+  }
+
+  themeToggleBtnEl.addEventListener("click", function () {
+    const currentlyDark = document.documentElement.classList.contains("dark");
+    applyTheme(currentlyDark ? "light" : "dark");
+  });
+
   // Initialize
+  applyTheme(loadSavedTheme());
   populateDoctorDropdowns();
   applyActiveScreen(resolveScreenFromHash(), false);
 })();
